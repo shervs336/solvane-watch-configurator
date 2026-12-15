@@ -43,6 +43,8 @@ export function ArDialog({ open, onClose, exportGlb, shareUrl, title }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [canAR, setCanAR] = useState<boolean | null>(null);
   const [qr, setQr] = useState<string | null>(null);
+  // Only shown once AR is available (after the model loads), so reading navigator here is client-only.
+  const isIos = typeof navigator !== "undefined" && /iPad|iPhone|iPod/.test(navigator.userAgent);
 
   useEffect(() => {
     const d = ref.current;
@@ -107,7 +109,9 @@ export function ArDialog({ open, onClose, exportGlb, shareUrl, title }: Props) {
               alt={`3D model of the ${title}`}
               ar=""
               ar-modes="webxr quick-look"
-              ar-scale="fixed"
+              // Starts at real size; pinch-to-resize stays on because a 41 mm watch is easy to lose on a table.
+              ar-scale="auto"
+              ar-placement="floor"
               camera-controls=""
               auto-rotate=""
               shadow-intensity="1"
@@ -142,13 +146,28 @@ export function ArDialog({ open, onClose, exportGlb, shareUrl, title }: Props) {
           </p>
           {canAR === false && qr && (
             <div>
-              <p className="text-ink">To place it on your desk or wrist, scan with your phone:</p>
+              <p className="text-ink">To place it on your desk in AR, scan with your phone:</p>
               {/* eslint-disable-next-line @next/next/no-img-element -- a generated data URL */}
               <img src={qr} alt="QR code that opens this build in AR on a phone" className="mt-2 w-full max-w-[180px] rounded-xl" data-testid="ar-qr" />
             </div>
           )}
-          {canAR && <p className="text-ink">Tap <strong>Place it in your room</strong> and point your camera at a flat surface.</p>}
-          <p className="mt-auto text-xs">AR works in Chrome on ARCore Android phones and in Safari on iPhone and iPad.</p>
+          {canAR && (
+            <ol className="list-decimal space-y-1.5 pl-4 text-ink">
+              <li>
+                Tap <strong>Place it in your room</strong>.
+              </li>
+              {isIos && (
+                <li>
+                  If you see the watch on a plain background, tap <strong>AR</strong> at the top.
+                </li>
+              )}
+              <li>Point your camera at a table close to you. The watch appears at its real size, so look for something small.</li>
+              <li>Pinch to make it bigger, and drag to move it.</li>
+            </ol>
+          )}
+          <p className="mt-auto text-xs">
+            AR places the watch on a table or the floor; it can&apos;t be fitted to your wrist. It works on iPhone and iPad (Safari or Chrome) and on ARCore Android phones in Chrome.
+          </p>
         </div>
       </div>
     </dialog>
